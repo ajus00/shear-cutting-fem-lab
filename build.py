@@ -36,13 +36,14 @@ def wr(path, text):
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
 
-JS = ['solver.js', 'data.js', 'models.js', 'charts.js', 'viewer.js', 'designer.js', 'validation.js', 'app.js']
+JS = ['solver.js', 'data.js', 'models.js', 'charts.js', 'viewer.js', 'designer.js', 'validation.js', 'app.js', 'shape3d.js']
+SOLVER = ['solver.js', 'solver3d.js']   # both run in the background worker (script #solver-src)
 for name in JS:
     assert '</script' not in rd(name).lower(), f'{name} contains a closing script tag'
 
 def page(three_tag, home_link, target):
     parts = [three_tag, f'<script>window.SCFEM_BUILD = {{version: "{VERSION}", target: "{target}"}};</script>',
-             '<script id="solver-src">\n' + rd('solver.js') + '\n</script>']
+             '<script id="solver-src">\n' + '\n'.join(rd(n) for n in SOLVER) + '\n</script>']
     parts += ['<script>\n' + rd(n) + '\n</script>' for n in JS[1:]]
     html = rd('index.src.html')
     html = html.replace('<!--SCRIPTS-->', '\n'.join(parts))
@@ -81,7 +82,7 @@ if os.path.exists(nb):   # keep the notebook's link to the web app in step with 
         f.write(txt)
 
 # 5. Python package: the same solver, material data and models
-for name in ['solver.js', 'data.js', 'models.js']:
+for name in ['solver.js', 'solver3d.js', 'data.js', 'models.js']:
     shutil.copyfile(os.path.join(SRC, name), os.path.join(ROOT, 'python/scfem/js', name))
 wr('python/scfem/_version.py', f'__version__ = "{VERSION}"\n')
 
